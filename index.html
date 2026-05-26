@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <title>TOKO Padil</title>
+</head>
+<body>
+  
+</body>
+</html><!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toko Padil</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial;
+    background:#f4f8ff;
+}
+
+/* HEADER */
+header{
+    background:linear-gradient(90deg,#007bff,#00c6ff);
+    padding:15px;
+    color:white;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+header h1{font-size:18px;margin:0;}
+nav button{
+    background:white;
+    border:none;
+    padding:6px 10px;
+    border-radius:5px;
+    cursor:pointer;
+    margin-left:5px;
+}
+
+/* CONTAINER */
+.container{padding:15px;}
+
+/* DASHBOARD */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:10px;
+}
+.card{
+    background:white;
+    padding:10px;
+    border-radius:10px;
+    box-shadow:0 2px 5px rgba(0,0,0,0.1);
+}
+
+/* PRODUCT */
+.products{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:10px;
+    margin-top:10px;
+}
+.product{
+    background:white;
+    padding:10px;
+    border-radius:10px;
+}
+.product h3{margin:0;color:#007bff;}
+.price{color:green;font-weight:bold;}
+button{
+    width:100%;
+    margin-top:5px;
+    padding:8px;
+    background:#007bff;
+    color:white;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+/* SELLER */
+.seller{
+    background:white;
+    padding:10px;
+    border-radius:10px;
+    margin-top:10px;
+}
+
+/* CART */
+.cart{
+    background:white;
+    padding:10px;
+    border-radius:10px;
+    margin-top:10px;
+}
+
+/* LOGIN MODAL */
+.modal{
+    position:fixed;
+    top:0;left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+    display:none;
+    justify-content:center;
+    align-items:center;
+}
+.box{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    width:250px;
+}
+input{
+    width:100%;
+    padding:8px;
+    margin:5px 0;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>TOKO PADIL</h1>
+    <nav>
+        <button onclick="openLogin()">Login</button>
+        <button onclick="reset()">Reset</button>
+    </nav>
+</header>
+
+<div class="container">
+
+<!-- DASHBOARD -->
+<div class="grid">
+    <div class="card">
+        <h3>User</h3>
+        <p id="user">Guest</p>
+    </div>
+    <div class="card">
+        <h3>Saldo</h3>
+        <p id="saldo">Rp0</p>
+    </div>
+    <div class="card">
+      <h3>di pilih aja yaa</h3>
+    </div>
+</div>
+
+<!-- PRODUCTS -->
+<h3>Produk</h3>
+<div class="products" id="products"></div>
+
+<!-- CART -->
+<div class="cart">
+    <h3>Keranjang</h3>
+    <ul id="cart"></ul>
+    <button onclick="checkout()">Checkout WhatsApp</button>
+</div>
+
+
+
+</div>
+
+<!-- LOGIN -->
+<div class="modal" id="modal">
+    <div class="box">
+        <h3>Login</h3>
+        <input id="username" placeholder="Username">
+        <button onclick="login()">Masuk</button>
+    </div>
+</div>
+
+<script>
+let products = [
+    {name:"APK Bug", price:25000},
+    {name:"Jasa Bug", price:3000},
+    {name:"Panel Murah", price:15000},
+    {name:"SUNTIK 100 FLOWER TIKTOK", price:7000},
+];
+
+let cart = [];
+
+let user = localStorage.getItem("user") || "Guest";
+let saldo = parseInt(localStorage.getItem("saldo") || 0);
+
+function render(){
+    document.getElementById("user").innerText = user;
+    document.getElementById("saldo").innerText = "Rp" + saldo;
+
+    let phtml = "";
+    products.forEach((p,i)=>{
+        phtml += `
+        <div class="product">
+            <h3>${p.name}</h3>
+            <p class="price">Rp${p.price}</p>
+            <button onclick="addCart(${i})">Tambah ke Keranjang</button>
+        </div>`;
+    });
+    document.getElementById("products").innerHTML = phtml;
+
+    let chtml = "";
+    cart.forEach((c,i)=>{
+        chtml += `<li>${c.name} - Rp${c.price}</li>`;
+    });
+    document.getElementById("cart").innerHTML = chtml;
+}
+
+function addCart(i){
+    cart.push(products[i]);
+    render();
+}
+
+function checkout(){
+    let tax = 500;
+    let total = cart.reduce((a,b)=>a+b.price,0) + tax;
+
+    let msg = `Order Toko Padil\nUser: ${user}\n\n`;
+    cart.forEach(c=>{
+        msg += `${c.name} - Rp${c.price}\n`;
+    });
+    msg += `\nPajak: Rp500\nTotal: Rp${total}`;
+
+    let wa = "6283187714996";
+    window.open("https://wa.me/"+wa+"?text="+encodeURIComponent(msg));
+}
+
+function addProduct(){
+    let name = document.getElementById("pname").value;
+    let price = parseInt(document.getElementById("pprice").value);
+
+    if(name && price){
+        products.push({name,price});
+        render();
+    }
+}
+
+function openLogin(){
+    document.getElementById("modal").style.display="flex";
+}
+
+function login(){
+    user = document.getElementById("username").value;
+    localStorage.setItem("user",user);
+
+    saldo = 10000; // bonus login simulasi
+    localStorage.setItem("saldo",saldo);
+
+    document.getElementById("modal").style.display="none";
+    render();
+}
+
+function reset(){
+    localStorage.clear();
+    location.reload();
+}
+
+render();
+</script>
+
+</body>
+  </html>
